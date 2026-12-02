@@ -1,0 +1,36 @@
+# ==========================================
+# BÀI TẬP 2: TẠO USER DEPLOY VÀ CÀI ĐẶT DOCKER
+# ==========================================
+
+# 1. Kết nối vào VPS bằng quyền root
+ssh root@<VPS_PUBLIC_IP>
+
+# 2. Tạo user deploy và cấp quyền sudo
+adduser deploy
+usermod -aG sudo deploy
+
+# 3. Cài đặt Docker Engine và Docker Compose Plugin trên Ubuntu
+apt update
+apt install -y ca-certificates curl gnupg
+
+install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/ubuntu/gpg | gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+chmod a+r /etc/apt/keyrings/docker.gpg
+
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+apt update
+apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+# 4. Thêm user deploy vào group docker
+usermod -aG docker deploy
+
+# 5. Chuyển sang user deploy và kiểm tra kết quả
+su - deploy
+whoami
+groups
+docker --version
+docker compose version
